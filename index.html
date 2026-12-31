@@ -864,7 +864,17 @@
       var empSort = document.getElementById('sortByEmp').value;
       
       try {
-        var query = supabaseClient.from('attendance_data').select('*');
+        var query = supabaseClient.from('attendance_data')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (s && e) {
+          query = query.in('date', getDatesBetween(s, e));
+        }
+        if (empFilter !== 'all') {
+          query = query.eq('emp_id', empFilter);
+        }
+
         var { data: res, error } = await query;
         loading(false);
         if(error) throw error;
